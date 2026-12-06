@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aventura Matemática • ¡Descubre el Valor de "x"!</title>
+    <style>
+        :root {
+            --amarillo: #facc15;
+            --naranja: #fb923c;
+            --azul: #3b82f6;
+            --azul-oscuro: #1d4ed8;
+            --celeste: #e0f2fe;
+            --verde: #22c55e;
+            --verde-oscuro: #15803d;
+            --rosa: #f43f5e;
+            --pizarra: #2d3748;
+            --madera: #8b5a2b;
+            --madera-borde: #5c3a21;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            padding: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            /* Fondo colorido estilo ilustración */
+            background:
+                radial-gradient(circle at 12% 20%, rgba(255, 255, 255, 0.35) 0 40px, transparent 41px),
+                radial-gradient(circle at 88% 75%, rgba(255, 255, 255, 0.3) 0 55px, transparent 56px),
+                linear-gradient(135deg, #fde047 0%, #38bdf8 55%, #60a5fa 100%);
+            color: #1e293b;
+        }
+
+        .app-marco {
+            width: 100%;
+            max-width: 820px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 30px;
+            border: 6px solid #ffffff;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Barra Superior */
+        .top-bar {
+            background: linear-gradient(90deg, #fef08a, #bae6fd);
+            padding: 14px 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 3px solid #e2e8f0;
+        }
+
+        .logo-titulo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.25rem;
+            font-weight: 900;
+            color: #2563eb;
+            text-shadow: 1px 1px 0 #ffffff;
+        }
+
+        .logo-badge {
+            background: #facc15;
+            color: #9a3412;
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 2px solid #ffffff;
+            font-size: 0.95rem;
+        }
+
+        .nivel-banner {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #1e293b;
+            text-align: center;
+        }
+
+        .jugador-chip {
+            background: #3b82f6;
+            color: #ffffff;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* Pantallas */
+        .pantalla {
+            padding: 24px;
+            display: none;
+        }
+
+        .pantalla.activa {
+            display: block;
+            animation: fadeIn 0.35s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Pantalla de Bienvenida */
+        .bienvenida {
+            text-align: center;
+            max-width: 540px;
+            margin: 10px auto;
+        }
+
+        .leon-avatar-grande {
+            font-size: 4.5rem;
+            margin-bottom: 6px;
+        }
+
+        .caja-mision {
+            background: #fef9c3;
+            border: 3px dashed #f59e0b;
+            border-radius: 20px;
+            padding: 16px;
+            margin: 16px 0;
+            line-height: 1.5;
+        }
+
+        .input-nombre {
+            font-family: inherit;
+            font-size: 1.2rem;
+            padding: 12px 18px;
+            width: 100%;
+            max-width: 320px;
+            border-radius: 16px;
+            border: 3px solid #3b82f6;
+            text-align: center;
+            outline: none;
+            margin-bottom: 12px;
+        }
+
+        /* Zona Principal del Juego (Pizarra + León) */
+        .escena-juego {
+            display: grid;
+            grid-template-columns: 1fr 165px;
+            gap: 16px;
+            align-items: center;
+        }
+
+        @media (max-width: 680px) {
+            .escena-juego {
+                grid-template-columns: 1fr;
+            }
+            .mascota-panel {
+                display: none;
+            }
+        }
+
+        /* Pizarra con Marco de Madera */
+        .pizarra-marco {
+            background: var(--madera);
+            border: 5px solid var(--madera-borde);
+            border-radius: 22px;
+            padding: 12px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+
+        .pizarra-interior {
+            background: radial-gradient(circle at center, #374151 0%, #1f2937 100%);
+            border-radius: 14px;
+            padding: 16px 20px 20px;
+            color: #ffffff;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Barra de progreso dentro de la pizarra */
+        .progreso-pizarra {
+            background: rgba(255, 255, 255, 0.2);
+            height: 16px;
+            border-radius: 999px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 6px;
+        }
+
+        .progreso-fill {
+            height: 100%;
+            width: 20%;
+            background: linear-gradient(90deg, #38bdf8, #3b82f6);
+            transition: width 0.35s ease;
+        }
+
+        .progreso-porcentaje {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.72rem;
+            font-weight: bold;
+            line-height: 16px;
+            color: #ffffff;
+            text-shadow: 1px 1px 2px #000;
+        }
+
+        .ejercicio-contador {
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .historia-pizarra {
+            font-size: 0.95rem;
+            color: #fde047;
+            margin-bottom: 8px;
+            line-height: 1.35;
+        }
+
+        /* Ecuación estilo tiza de colores */
+        .ecuacion-tiza {
+            font-size: 2.7rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            margin: 8px 0 14px;
+            text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.45);
+        }
+
+        .tiza-azul { color: #38bdf8; }
+        .tiza-rosa { color: #fb7185; text-decoration: underline; }
+        .tiza-amarilla { color: #facc15; }
+        .tiza-verde { color: #4ade80; text-decoration: underline; }
+        .tiza-blanca { color: #ffffff; }
+
+        /* Caja blanca de respuesta + Botón verde */
+        .fila-respuesta {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .caja-input-x {
+            background: #ffffff;
+            border: 4px solid #3b82f6;
+            border-radius: 16px;
+            padding: 6px 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #1e293b;
+            font-size: 1.65rem;
+            font-weight: 900;
+        }
+
+        .caja-input-x input {
+            font-family: inherit;
+            width: 85px;
+            border: none;
+            outline: none;
+            font-size: 1.65rem;
+            font-weight: 900;
+            color: #2563eb;
+            text-align: center;
+            background: transparent;
+        }
+
+        .btn {
+            font-family: inherit;
+            border: none;
+            border-radius: 16px;
+            padding: 13px 22px;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #ffffff;
+            cursor: pointer;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22);
+            transition: transform 0.1s, filter 0.2s;
+        }
+
+        .btn:hover {
+            filter: brightness(1.06);
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22);
+        }
+
+        .btn-verde {
+            background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+            border: 2px solid #bbf7d0;
+        }
+
+        .btn-azul {
+            background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+        }
+
+        /* Tizas decorativas en el borde inferior de la pizarra */
+        .tizas-decoracion {
+            display: flex;
+            justify-content: flex-end;
+            gap: 6px;
+            margin-top: 6px;
+            padding-right: 14px;
+        }
+
+        .tiza-barra {
+            width: 24px;
+            height: 6px;
+            border-radius: 4px;
+        }
+
+        /* Panel del León Explorador */
+        .mascota-panel {
+            text-align: center;
+        }
+
+        .globo-leon {
+            background: #ffffff;
+            border: 3px solid #facc15;
+            border-radius: 18px;
+            padding: 10px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: #1e293b;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            position: relative;
+        }
+
+        /* Tarjeta de Explicación Paso a Paso (Igual a la imagen) */
+        .panel-pasos-wrapper {
+            margin-top: 22px;
+            display: none;
+            animation: fadeIn 0.35s ease;
+        }
+
+        .panel-pasos-wrapper.visible {
+            display: block;
+        }
+
+        .titulo-pasos-pill {
+            background: linear-gradient(90deg, #2563eb, #3b82f6);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 22px;
+            border-radius: 999px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            border: 3px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+            position: relative;
+            z-index: 2;
+            margin-bottom: -14px;
+        }
+
+        .caja-pasos-azul {
+            background: #e0f2fe;
+            border: 3px solid #7dd3fc;
+            border-radius: 22px;
+            padding: 24px 20px 16px;
+            box-shadow: 0 8px 18px rgba(14, 116, 144, 0.12);
+        }
+
+        .fila-paso {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 7px 6px;
+            border-bottom: 1px dashed #bae6fd;
+            font-size: 0.98rem;
+        }
+
+        .fila-paso:last-of-type {
+            border-bottom: none;
+        }
+
+        .paso-izquierda {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-align: left;
+        }
+
+        .badge-paso {
+            background: #3b82f6;
+            color: #ffffff;
+            padding: 3px 12px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .paso-operacion {
+            font-weight: 900;
+            color: #0f172a;
+            font-size: 1.05rem;
+            white-space: nowrap;
+        }
+
+        .mensaje-estado-caja {
+            margin-top: 12px;
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 10px 14px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .texto-exito { color: #15803d; }
+        .texto-error { color: #b91c1c; }
+
+        .btn-siguiente-wrap {
+            text-align: center;
+            margin-top: 14px;
+        }
+
+        /* Pantalla Final */
+        .pantalla-final {
+            text-align: center;
+        }
+
+        .resumen-card {
+            background: #e0f2fe;
+            border: 3px solid #38bdf8;
+            border-radius: 20px;
+            padding: 16px;
+            margin: 14px 0;
+            text-align: left;
+            max-height: 290px;
+            overflow-y: auto;
+        }
+
+        .resumen-item {
+            background: #ffffff;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-marco">
+    <!-- Barra Superior -->
+    <header class="top-bar">
+        <div class="logo-titulo">
+            <span class="logo-badge">Aventura Matemática</span>
+        </div>
+        <div id="banner-nivel" class="nivel-banner">🌈 ¡Descubre el Valor de "x"!</div>
+        <div class="jugador-chip">⭐ <span id="puntaje-texto">0</span> / 5</div>
+    </header>
+
+    <!-- PANTALLA 1: BIENVENIDA -->
+    <section id="pantalla-bienvenida" class="pantalla activa">
+        <div class="bienvenida">
+            <div class="leon-avatar-grande">🦁🧭</div>
+            <h2>¡Hola, explorador(a) de 3.° grado!</h2>
+            <div class="caja-mision">
+                En esta aventura resolverás <strong>5 ecuaciones de primer grado</strong> en nuestra pizarra mágica.<br>
+                Empezaremos con un reto muy fácil y llegaremos hasta el <strong>Gran Reto Final</strong>.
+            </div>
+            <p><strong>¿Cómo te llamas?</strong></p>
+            <input type="text" id="input-nombre" placeholder="Escribe tu nombre (ej. Leo)..." maxlength="20">
+            <br>
+            <p id="error-nombre" class="texto-error" style="min-height: 20px; margin: 4px 0;"></p>
+            <button class="btn btn-verde" onclick="iniciarAventura()">¡Empezar Aventura! 🚀</button>
+        </div>
+    </section>
+
+    <!-- PANTALLA 2: PIZARRA INTERACTIVA -->
+    <section id="pantalla-juego" class="pantalla">
+        <div class="escena-juego">
+            <!-- Pizarra -->
+            <div class="pizarra-marco">
+                <div class="pizarra-interior">
+                    <div class="progreso-pizarra">
+                        <div id="barra-progreso" class="progreso-fill"></div>
+                        <span id="texto-progreso" class="progreso-porcentaje">20%</span>
+                    </div>
+                    <div id="contador-ejercicio" class="ejercicio-contador">Ejercicio 1 de 5</div>
+                    <div id="enunciado-pizarra" class="historia-pizarra"></div>
+                    <div id="ecuacion-pizarra" class="ecuacion-tiza"></div>
+
+                    <div class="fila-respuesta">
+                        <div class="caja-input-x">
+                            <span>x =</span>
+                            <input type="number" id="input-x" placeholder="?" step="1">
+                        </div>
+                        <button id="btn-comprobar" class="btn btn-verde" onclick="comprobarRespuesta()">Comprobar ✓</button>
+                    </div>
+                </div>
+                <div class="tizas-decoracion">
+                    <span class="tiza-barra" style="background: #f472b6;"></span>
+                    <span class="tiza-barra" style="background: #facc15;"></span>
+                    <span class="tiza-barra" style="background: #ffffff;"></span>
+                </div>
+            </div>
+
+            <!-- León Explorador SVG -->
+            <div class="mascota-panel">
+                <div id="mensaje-leon" class="globo-leon">¡Tú puedes lograrlo!</div>
+                <svg width="145" height="175" viewBox="0 0 160 190" aria-label="León explorador">
+                    <!-- Melena -->
+                    <circle cx="80" cy="78" r="46" fill="#b45309"/>
+                    <circle cx="80" cy="78" r="39" fill="#d97706"/>
+                    <!-- Orejas -->
+                    <circle cx="48" cy="48" r="11" fill="#fbbf24" stroke="#92400e" stroke-width="3"/>
+                    <circle cx="112" cy="48" r="11" fill="#fbbf24" stroke="#92400e" stroke-width="3"/>
+                    <!-- Cara -->
+                    <circle cx="80" cy="80" r="31" fill="#fcd34d"/>
+                    <!-- Sombrero explorador -->
+                    <ellipse cx="80" cy="44" rx="42" ry="10" fill="#d6c7a9" stroke="#78716c" stroke-width="2"/>
+                    <path d="M55 44 C55 24, 105 24, 105 44 Z" fill="#e7dec8" stroke="#78716c" stroke-width="2"/>
+                    <rect x="55" y="39" width="50" height="5" fill="#92400e"/>
+                    <!-- Ojos y sonrisa -->
+                    <circle cx="69" cy="75" r="4" fill="#1e293b"/>
+                    <circle cx="91" cy="75" r="4" fill="#1e293b"/>
+                    <ellipse cx="80" cy="85" rx="6" ry="4" fill="#78350f"/>
+                    <path d="M69 93 Q80 103 91 93" fill="none" stroke="#78350f" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Cuerpo camisa explorador -->
+                    <rect x="52" y="114" width="56" height="48" rx="14" fill="#d6c7a9" stroke="#78716c" stroke-width="2"/>
+                    <line x1="80" y1="114" x2="80" y2="162" stroke="#78716c" stroke-width="2"/>
+                    <!-- Brazos celebrando -->
+                    <path d="M52 124 L26 98" stroke="#fcd34d" stroke-width="12" stroke-linecap="round"/>
+                    <path d="M108 124 L134 98" stroke="#fcd34d" stroke-width="12" stroke-linecap="round"/>
+                    <!-- Patas -->
+                    <rect x="58" y="160" width="16" height="22" rx="8" fill="#fbbf24"/>
+                    <rect x="86" y="160" width="16" height="22" rx="8" fill="#fbbf24"/>
+                </svg>
+            </div>
+        </div>
+
+        <!-- EXPLICACIÓN PASO A PASO (Aparece al fallar o al acertar el reto) -->
+        <div id="panel-pasos" class="panel-pasos-wrapper">
+            <div style="text-align: center;">
+                <div class="titulo-pasos-pill">🧐 Explicación Paso a Paso</div>
+            </div>
+            <div class="caja-pasos-azul">
+                <div id="contenedor-filas-pasos"></div>
+                <div id="mensaje-estado" class="mensaje-estado-caja"></div>
+                <div id="boton-siguiente-area" class="btn-siguiente-wrap" style="display: none;">
+                    <button class="btn btn-azul" onclick="siguienteEjercicio()">Siguiente Reto ➡️</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- PANTALLA 3: RESULTADOS FINALES -->
+    <section id="pantalla-final" class="pantalla">
+        <div class="pantalla-final">
+            <div style="font-size: 3.8rem;">🏆🦁🎉</div>
+            <h2 id="titulo-victoria">¡Felicitaciones!</h2>
+            <p id="subtitulo-victoria" style="font-size: 1.1rem;"></p>
+
+            <div id="resumen-final-pasos" class="resumen-card"></div>
+
+            <button class="btn btn-verde" onclick="reiniciarJuego()">🔄 Jugar otra vez</button>
+        </div>
+    </section>
+</div>
+
+<script>
+    const retos = [
+        {
+            tituloNivel: '🌈 ¡Descubre el Valor de "x"! • Nivel 1: Sencillo 🌱',
+            historia: "Tienes x lápices y encuentras 4 más, sumando 10 en total.",
+            ecuacionHtml: '<span class="tiza-rosa">x</span> <span class="tiza-blanca">+</span> <span class="tiza-amarilla">4</span> <span class="tiza-blanca">=</span> <span class="tiza-verde">10</span>',
+            ecuacionTexto: "x + 4 = 10",
+            respuesta: 6,
+            pasos: [
+                { texto: "¡Quitamos el número que suma! 🚪", op: "x = 10 - 4" },
+                { texto: "¡Resolvemos la resta! ➖", op: "x = 6" },
+                { texto: "¡Encontramos el valor final! 🎉", op: "x = 6" }
+            ]
+        },
+        {
+            tituloNivel: '🌈 ¡Descubre el Valor de "x"! • Nivel 2: Fácil 🎈',
+            historia: "Tenías x figuritas, regalaste 5 y ahora te quedan 7.",
+            ecuacionHtml: '<span class="tiza-rosa">x</span> <span class="tiza-blanca">-</span> <span class="tiza-amarilla">5</span> <span class="tiza-blanca">=</span> <span class="tiza-verde">7</span>',
+            ecuacionTexto: "x - 5 = 7",
+            respuesta: 12,
+            pasos: [
+                { texto: "¡Pasamos el 5 sumando al otro lado! ➕", op: "x = 7 + 5" },
+                { texto: "¡Calculamos la suma! 🧮", op: "x = 12" },
+                { texto: "¡Encontramos el valor final! 🎉", op: "x = 12" }
+            ]
+        },
+        {
+            tituloNivel: '🌈 ¡Descubre el Valor de "x"! • Nivel 3: Intermedio 🧩',
+            historia: "Había 18 galletas, comiste x y quedaron 11 en el plato.",
+            ecuacionHtml: '<span class="tiza-azul">18</span> <span class="tiza-blanca">-</span> <span class="tiza-rosa">x</span> <span class="tiza-blanca">=</span> <span class="tiza-verde">11</span>',
+            ecuacionTexto: "18 - x = 11",
+            respuesta: 7,
+            pasos: [
+                { texto: "¡Comparamos 18 con lo que quedó! 🔍", op: "x = 18 - 11" },
+                { texto: "¡Resolvemos la resta! ➖", op: "x = 7" },
+                { texto: "¡Encontramos el valor final! 🎉", op: "x = 7" }
+            ]
+        },
+        {
+            tituloNivel: '🌈 ¡Descubre el Valor de "x"! • Nivel 4: Retador 🚀',
+            historia: "Hay 2 cajas iguales con x juguetes cada una y suman 12.",
+            ecuacionHtml: '<span class="tiza-azul">2</span><span class="tiza-rosa">x</span> <span class="tiza-blanca">=</span> <span class="tiza-verde">12</span>',
+            ecuacionTexto: "2x = 12",
+            respuesta: 6,
+            pasos: [
+                { texto: "¡Dividimos entre el número que acompaña a x! ➗", op: "x = 12 / 2" },
+                { texto: "¡Calculamos la mitad de 12! 🧠", op: "x = 6" },
+                { texto: "¡Encontramos el valor final! 🎉", op: "x = 6" }
+            ]
+        },
+        {
+            tituloNivel: '🌈 ¡Descubre el Valor de "x"! • Nivel 5: Gran Reto Final 👑',
+            historia: "El doble de x más 3 pasos llega hasta el número 13.",
+            ecuacionHtml: '<span class="tiza-azul">2</span><span class="tiza-rosa">x</span> <span class="tiza-blanca">+</span> <span class="tiza-amarilla">3</span> <span class="tiza-blanca">=</span> <span class="tiza-verde">13</span>',
+            ecuacionTexto: "2x + 3 = 13",
+            respuesta: 5,
+            pasos: [
+                { texto: "¡Quitamos los números sueltos! 🚪", op: "2x = 13 - 3" },
+                { texto: "¡Resolvemos la resta! ➖", op: "2x = 10" },
+                { texto: "¡Dividimos entre el número que acompaña a x! ➗", op: "x = 10 / 2" },
+                { texto: "¡Encontramos el valor final! 🎉", op: "x = 5" }
+            ]
+        }
+    ];
+
+    let nombreJugador = "";
+    let indice = 0;
+    let puntaje = 0;
+    let retoResuelto = false;
+
+    function mostrarPantalla(id) {
+        document.querySelectorAll(".pantalla").forEach(p => p.classList.remove("activa"));
+        document.getElementById(id).classList.add("activa");
+    }
+
+    function iniciarAventura() {
+        const input = document.getElementById("input-nombre");
+        const error = document.getElementById("error-nombre");
+        if (!input.value.trim()) {
+            error.textContent = "¡Por favor escribe tu nombre para comenzar!";
+            input.focus();
+            return;
+        }
+        error.textContent = "";
+        nombreJugador = input.value.trim();
+        indice = 0;
+        puntaje = 0;
+        document.getElementById("puntaje-texto").textContent = "0";
+        mostrarPantalla("pantalla-juego");
+        cargarReto();
+    }
+
+    function cargarReto() {
+        if (indice >= retos.length) {
+            mostrarPantallaFinal();
+            return;
+        }
+
+        retoResuelto = false;
+        const reto = retos[indice];
+        const porcentaje = ((indice + 1) / retos.length) * 100;
+
+        document.getElementById("banner-nivel").textContent = reto.tituloNivel;
+        document.getElementById("barra-progreso").style.width = `${porcentaje}%`;
+        document.getElementById("texto-progreso").textContent = `${porcentaje}%`;
+        document.getElementById("contador-ejercicio").textContent = `Ejercicio ${indice + 1} de ${retos.length}`;
+        document.getElementById("enunciado-pizarra").textContent = reto.historia;
+        document.getElementById("ecuacion-pizarra").innerHTML = reto.ecuacionHtml;
+        document.getElementById("mensaje-leon").textContent = `¡Vamos ${nombreJugador}, descubre x!`;
+
+        const inputX = document.getElementById("input-x");
+        inputX.value = "";
+        inputX.disabled = false;
+        inputX.focus();
+
+        document.getElementById("btn-comprobar").disabled = false;
+        document.getElementById("panel-pasos").classList.remove("visible");
+        document.getElementById("boton-siguiente-area").style.display = "none";
+    }
+
+    function renderizarPasos(reto, mensajeHtml, esCorrecto) {
+        const contenedor = document.getElementById("contenedor-filas-pasos");
+        contenedor.innerHTML = "";
+
+        reto.pasos.forEach((p, idx) => {
+            const fila = document.createElement("div");
+            fila.className = "fila-paso";
+            fila.innerHTML = `
+                <div class="paso-izquierda">
+                    <span class="badge-paso">Paso ${idx + 1}</span>
+                    <span>${p.texto}</span>
+                </div>
+                <div class="paso-operacion">${p.op}</div>
+            `;
+            contenedor.appendChild(fila);
+        });
+
+        const estado = document.getElementById("mensaje-estado");
+        estado.innerHTML = mensajeHtml;
+        estado.className = `mensaje-estado-caja ${esCorrecto ? "texto-exito" : "texto-error"}`;
+
+        document.getElementById("panel-pasos").classList.add("visible");
+    }
+
+    function comprobarRespuesta() {
+        if (retoResuelto) return;
+
+        const inputX = document.getElementById("input-x");
+        const valor = parseInt(inputX.value, 10);
+        const reto = retos[indice];
+
+        if (isNaN(valor)) {
+            document.getElementById("mensaje-leon").textContent = "¡Escribe un número en la caja blanca!";
+            inputX.focus();
+            return;
+        }
+
+        if (valor === reto.respuesta) {
+            retoResuelto = true;
+            puntaje++;
+            document.getElementById("puntaje-texto").textContent = puntaje;
+            inputX.disabled = true;
+            document.getElementById("btn-comprobar").disabled = true;
+            document.getElementById("mensaje-leon").textContent = `¡Genial, ${nombreJugador}! 🎉`;
+
+            const esUltimo = indice === retos.length - 1;
+            const textoFinal = esUltimo
+                ? `¡Muy bien, ${nombreJugador}! ¡x = ${reto.respuesta} es correcto! ¡Has completado todos los retos! 🌟`
+                : `¡Muy bien, ${nombreJugador}! ¡x = ${reto.respuesta} es correcto! 🌟`;
+
+            renderizarPasos(reto, textoFinal, true);
+            document.getElementById("boton-siguiente-area").style.display = "block";
+        } else {
+            document.getElementById("mensaje-leon").textContent = "¡Mira los pasos abajo e inténtalo otra vez! 🦁";
+            renderizarPasos(
+                reto,
+                `¡Casi, ${nombreJugador}! Revisa los pasos de arriba y vuelve a escribir el valor de x.`,
+                false
+            );
+            inputX.select();
+        }
+    }
+
+    function siguienteEjercicio() {
+        indice++;
+        cargarReto();
+    }
+
+    function mostrarPantallaFinal() {
+        document.getElementById("banner-nivel").textContent = "🏆 ¡Aventura Completada!";
+        mostrarPantalla("pantalla-final");
+
+        document.getElementById("titulo-victoria").textContent = `¡Felicitaciones, ${nombreJugador}!`;
+        document.getElementById("subtitulo-victoria").innerHTML =
+            `Completaste los <strong>5 retos</strong> de ecuaciones con <strong>${puntaje} de 5</strong> estrellas ⭐`;
+
+        const resumen = document.getElementById("resumen-final-pasos");
+        resumen.innerHTML = "";
+
+        retos.forEach((reto, i) => {
+            const card = document.createElement("div");
+            card.className = "resumen-item";
+            const pasosLista = reto.pasos
+                .map((p, idx) => `<div><strong>Paso ${idx + 1}:</strong> ${p.texto} → <strong>${p.op}</strong></div>`)
+                .join("");
+
+            card.innerHTML = `
+                <div style="color: #2563eb; font-weight: bold; margin-bottom: 4px;">
+                    Ejercicio ${i + 1}: ${reto.ecuacionTexto} (Respuesta: x = ${reto.respuesta})
+                </div>
+                <div style="font-size: 0.9rem; line-height: 1.5;">${pasosLista}</div>
+            `;
+            resumen.appendChild(card);
+        });
+    }
+
+    function reiniciarJuego() {
+        document.getElementById("input-nombre").value = "";
+        document.getElementById("banner-nivel").textContent = '🌈 ¡Descubre el Valor de "x"!';
+        mostrarPantalla("pantalla-bienvenida");
+    }
+
+    document.getElementById("input-nombre").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") iniciarAventura();
+    });
+
+    document.getElementById("input-x").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") comprobarRespuesta();
+    });
+</script>
+
+</body>
+</html>
